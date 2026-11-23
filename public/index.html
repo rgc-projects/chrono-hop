@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星枢跃者 · CHRONO HOP — Pixel Platform Adventure</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage-frame">
+      <canvas id="game-canvas" width="480" height="270"></canvas>
+      <div id="scanline-overlay" class="hidden"></div>
+
+      <!-- Crisp Native-DPI HUD & World Signpost Layer -->
+      <div id="hud-layer" class="hidden">
+        <div id="hud-bar">
+          <div id="hud-hearts" class="hud-hearts"></div>
+          <div id="hud-realm" class="hud-realm sun">☀ 阳界</div>
+          <div id="hud-power" class="hud-power">星枢形态</div>
+          <div class="hud-sep"></div>
+          <div id="hud-coins" class="hud-coins"><span class="coin-dot"></span><span id="hud-coin-val">00</span></div>
+          <div id="hud-relics" class="hud-relics">☆☆☆</div>
+          <div id="hud-score" class="hud-score">000000</div>
+        </div>
+
+        <div id="hud-banner" class="hidden"></div>
+        <div id="hud-sign" class="hidden">
+          <span id="hud-sign-text"></span>
+          <div class="sign-tail"></div>
+        </div>
+
+        <div id="hud-stage">1-1 晨曦翠谷</div>
+
+        <div id="hud-boss" class="hidden">
+          <div id="hud-boss-name">日蚀机神 · 克洛诺斯</div>
+          <div class="boss-hp-track">
+            <div id="hud-boss-fill" class="boss-hp-fill"></div>
+            <div id="hud-boss-ticks" class="boss-hp-ticks"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Quick Toolbar (subtle, non-intrusive) -->
+      <div id="top-toolbar">
+        <button id="btn-audio" class="tool-pill" title="Toggle Sound (M)">🔊 <span data-i18n="sound">音效</span></button>
+        <button id="btn-lang" class="tool-pill" title="Switch Language">中/EN</button>
+        <button id="btn-crt" class="tool-pill" title="Toggle Retro CRT">CRT</button>
+        <button id="btn-showcase" class="tool-pill accent" title="Showcase & Engine Lab (Tab)">✨ <span data-i18n="lab">炫技实验室</span></button>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="overlay-title" class="screen-overlay">
+        <div class="title-card">
+          <div class="title-badge">PIXEL ENGINE SHOWCASE · DUAL-REALM PLATFORMER</div>
+          <h1 class="game-title">
+            <span class="title-cn">星枢跃者</span>
+            <span class="title-en">CHRONO HOP</span>
+          </h1>
+          <p class="title-sub" data-i18n="subtitle">
+            在「阳界」与「月界」之间瞬息切换，跃过翠谷、晶窟、发条苍穹与日蚀圣殿！
+          </p>
+          <div class="title-actions">
+            <button id="btn-start" class="pixel-btn primary" data-i18n="startGame">▶ 开始冒险</button>
+            <button id="btn-stages" class="pixel-btn" data-i18n="stageSelect">🗺 关卡选择</button>
+            <button id="btn-howto" class="pixel-btn" data-i18n="controls">🎮 操作与机制</button>
+          </div>
+          <div class="title-hints">
+            <span><kbd>A/D</kbd> / <kbd>←/→</kbd> <em data-i18n="hMove">移动</em></span>
+            <span><kbd>Space</kbd> / <kbd>Z</kbd> <em data-i18n="hJump">跳跃 / 蹬墙跳</em></span>
+            <span><kbd>Shift</kbd> / <kbd>E</kbd> <em data-i18n="hPhase">☀/☾ 双界切换</em></span>
+            <span><kbd>X</kbd> / <kbd>J</kbd> <em data-i18n="hDash">星光冲刺 / 能力</em></span>
+            <span><kbd>S</kbd> / <kbd>↓</kbd> <em data-i18n="hPound">空中下砸</em></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Select Overlay -->
+      <div id="overlay-stages" class="screen-overlay hidden">
+        <div class="modal-card">
+          <h2 class="modal-title" data-i18n="stageSelectTitle">选择冒险关卡</h2>
+          <div id="stage-grid" class="stage-grid"></div>
+          <div class="modal-footer">
+            <button id="btn-stages-back" class="pixel-btn" data-i18n="back">返回</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Play Overlay -->
+      <div id="overlay-howto" class="screen-overlay hidden">
+        <div class="modal-card wide">
+          <h2 class="modal-title" data-i18n="howtoTitle">操作与核心机制指南</h2>
+          <div class="howto-grid">
+            <div class="howto-box">
+              <h3 data-i18n="secControls">基础操控</h3>
+              <ul>
+                <li><b>A/D 或 ←/→</b>：<span data-i18n="cMove">流畅跑动与惯性加速</span></li>
+                <li><b>Space / W / Z</b>：<span data-i18n="cJump">可变高度跳跃、贴墙滑行与蹬墙跳</span></li>
+                <li><b>Shift / E / K</b>：<span data-i18n="cPhase">阳界 ☀ / 月界 ☾ 瞬切（支持空中切换！）</span></li>
+                <li><b>X / J / Enter</b>：<span data-i18n="cDash">星光冲刺（穿砖、弹反炮弹）/ 释放形态技能</span></li>
+                <li><b>空中 S / ↓</b>：<span data-i18n="cPound">重击下砸（碎重砖、震飞敌人、超级弹簧跳）</span></li>
+                <li><b>P / Esc / R</b>：<span data-i18n="cPause">暂停 / 快速重开本关</span></li>
+              </ul>
+            </div>
+            <div class="howto-box">
+              <h3 data-i18n="secRealms">双界法则 & 变身形态</h3>
+              <ul>
+                <li><b class="c-sun">☀ 阳界</b>：<span data-i18n="rSun">金琥珀方块实体化、阳光弹簧激活、清脆经典重力</span></li>
+                <li><b class="c-moon">☾ 月界</b>：<span data-i18n="rMoon">星辉晶桥实体化、低重力漂浮、水面结成可奔跑冰镜！</span></li>
+                <li><b class="c-fire">🔥 烈阳莓</b>：<span data-i18n="pFire">发射弹跳烈焰球，点亮漆黑洞窟、引爆炸弹箱</span></li>
+                <li><b class="c-volt">⚡ 雷羽</b>：<span data-i18n="pVolt">二段跳 + 金币磁吸 + 闪电冲刺麻痹附近敌人</span></li>
+                <li><b class="c-titan">🛡 巨岩核</b>：<span data-i18n="pTitan">护盾防伤 + 地震冲击波下砸，碾碎重装防线</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-howto-back" class="pixel-btn primary" data-i18n="gotIt">明白了！</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="screen-overlay hidden">
+        <div class="modal-card compact">
+          <h2 class="modal-title" data-i18n="paused">游戏暂停</h2>
+          <div class="pause-actions">
+            <button id="btn-resume" class="pixel-btn primary" data-i18n="resume">继续游戏</button>
+            <button id="btn-restart" class="pixel-btn" data-i18n="restartStage">重新挑战本关</button>
+            <button id="btn-pause-stages" class="pixel-btn" data-i18n="stageSelect">关卡选择</button>
+            <button id="btn-to-title" class="pixel-btn" data-i18n="backTitle">返回主菜单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Clear / Victory Overlay -->
+      <div id="overlay-clear" class="screen-overlay hidden">
+        <div class="modal-card compact">
+          <div id="clear-badge" class="title-badge">STAGE CLEAR!</div>
+          <h2 id="clear-title" class="modal-title">关卡完成！</h2>
+          <div id="clear-stats" class="clear-stats"></div>
+          <div class="pause-actions">
+            <button id="btn-next-stage" class="pixel-btn primary" data-i18n="nextStage">下一关 ▶</button>
+            <button id="btn-replay-stage" class="pixel-btn" data-i18n="replay">重玩本关</button>
+            <button id="btn-clear-title" class="pixel-btn" data-i18n="backTitle">返回主菜单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Showcase / Engine Lab Drawer -->
+      <aside id="showcase-drawer" class="hidden">
+        <div class="drawer-header">
+          <span>✨ <strong data-i18n="labTitle">炫技实验室 / Engine Lab</strong></span>
+          <button id="btn-drawer-close" class="close-x">✕</button>
+        </div>
+        <div class="drawer-body">
+          <div class="drawer-section">
+            <label data-i18n="labPower">即时切换变身形态</label>
+            <div class="chip-row">
+              <button class="chip-btn" data-power="base">⭐ 基础</button>
+              <button class="chip-btn" data-power="flame">🔥 烈阳</button>
+              <button class="chip-btn" data-power="volt">⚡ 雷羽</button>
+              <button class="chip-btn" data-power="titan">🛡 巨岩</button>
+            </div>
+          </div>
+          <div class="drawer-section">
+            <label data-i18n="labStage">传送至任意关卡</label>
+            <div class="chip-row">
+              <button class="chip-btn" data-warp="0">1-1 翠谷</button>
+              <button class="chip-btn" data-warp="1">1-2 晶窟</button>
+              <button class="chip-btn" data-warp="2">1-3 苍穹</button>
+              <button class="chip-btn" data-warp="3">1-4 圣殿Boss</button>
+            </div>
+          </div>
+          <div class="drawer-section">
+            <label data-i18n="labEngine">引擎可视化与时间控制</label>
+            <div class="toggle-list">
+              <label class="toggle-item"><input type="checkbox" id="chk-slowmo" /> <span data-i18n="optSlowmo">0.5x 慢动作摄影 (赏析粒子/动画)</span></label>
+              <label class="toggle-item"><input type="checkbox" id="chk-hitboxes" /> <span data-i18n="optHitbox">显示碰撞箱与速度矢量</span></label>
+              <label class="toggle-item"><input type="checkbox" id="chk-lights" checked /> <span data-i18n="optLights">实时 2D 动态光照系统</span></label>
+              <label class="toggle-item"><input type="checkbox" id="chk-godmode" /> <span data-i18n="optGod">无敌演示模式</span></label>
+            </div>
+          </div>
+          <div class="drawer-metrics" id="lab-metrics">FPS: 60 · Lights: 0 · Particles: 0</div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Compact Controls Bar -->
+    <footer id="controls-bar">
+      <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> <b data-i18n="hMove">移动</b></span>
+      <span><kbd>Space</kbd> / <kbd>Z</kbd> <b data-i18n="hJump">跳跃</b></span>
+      <span class="hl-phase"><kbd>Shift</kbd> / <kbd>E</kbd> <b data-i18n="hPhase">双界切换 ☀/☾</b></span>
+      <span class="hl-dash"><kbd>X</kbd> / <kbd>J</kbd> <b data-i18n="hDash">冲刺 / 技能</b></span>
+      <span><kbd>S</kbd> / <kbd>↓</kbd> <b data-i18n="hPound">空中下砸</b></span>
+      <span><kbd>R</kbd> <b data-i18n="hReset">重开</b></span>
+      <span><kbd>Tab</kbd> <b data-i18n="lab">炫技实验室</b></span>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

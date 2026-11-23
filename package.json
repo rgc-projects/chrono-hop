@@ -1,0 +1,16 @@
+{
+  "name": "chrono-hop",
+  "version": "1.0.0",
+  "description": "CHRONO HOP: Starlight Kingdom (星枢跃者) — Original 2D Pixel-Art Platform Adventure for Cloudflare Workers",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "keywords": ["platformer", "pixel-art", "canvas", "html5-game", "chiptune", "cloudflare-workers"],
+  "license": "MIT"
+}
