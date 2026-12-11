@@ -6,9 +6,19 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "wrangler dev",
+    "dev:rgc": "rgc dev --target web",
+    "build": "rgc build --target web",
+    "build:taptap": "rgc build --target taptap",
+    "pack:taptap": "rgc pack --target taptap",
+    "pack:android": "rgc pack --target android",
+    "doctor": "rgc doctor",
     "deploy": "wrangler deploy"
   },
+  "dependencies": {
+    "@rgc/game-kit": "github:rgc-projects/rgc-game-kit#v0.1.1"
+  },
   "devDependencies": {
+    "vite": "^6.0.3",
     "wrangler": "^4.0.0"
   },
   "keywords": ["platformer", "pixel-art", "canvas", "html5-game", "chiptune", "cloudflare-workers"],
